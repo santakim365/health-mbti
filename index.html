@@ -335,6 +335,11 @@
 
   .req { color: var(--accent); }
 
+  .input-box.invalid {
+    border-color: var(--accent);
+    background: #fff5f5;
+  }
+
   .input-box {
     width: 100%;
     border: 1.5px solid var(--border);
@@ -815,8 +820,13 @@
     </div>
 
     <div class="field">
-      <label for="inputPhone">연락처 (맞춤 리포트 받아보실 분만 선택 입력)</label>
-      <input type="tel" id="inputPhone" class="input-box" placeholder="010-0000-0000" maxlength="20">
+      <label for="inputPhone">연락처 (맞춤 리포트 수신용) <span class="req">*</span></label>
+      <input type="tel" id="inputPhone" class="input-box" placeholder="010-0000-0000" maxlength="20" inputmode="tel" autocomplete="tel" aria-required="true">
+    </div>
+
+    <div class="field">
+      <label for="inputEmail">이메일 (맞춤 리포트 수신용) <span class="req">*</span></label>
+      <input type="email" id="inputEmail" class="input-box" placeholder="example@email.com" maxlength="60" inputmode="email" autocomplete="email" spellcheck="false" aria-required="true">
     </div>
 
     <div class="field">
@@ -828,7 +838,7 @@
       <div class="privacy-box-title">🔒 개인정보 수집·이용 안내</div>
       <ul>
         <li><strong>수집·이용 목적</strong>: 건강 MBTI 테스트 결과 제공, 맞춤 건강·보장 리포트 발송 및 상담 안내</li>
-        <li><strong>수집 항목</strong>: [필수] 성함(또는 닉네임), 연령대, 테스트 결과 유형 / [선택] 연락처, 관심 건강 분야, 추천인</li>
+        <li><strong>수집 항목</strong>: [필수] 성함(또는 닉네임), 연령대, 테스트 결과 유형, 연락처, 이메일 / [선택] 관심 건강 분야, 추천인</li>
         <li><strong>보유·이용 기간</strong>: <strong>수집일로부터 1년</strong> (동의 철회 또는 상담 종료 시 지체 없이 파기, 단 관계 법령에 보존 의무가 있는 경우 해당 기간 보관)</li>
         <li><strong>제3자 제공 및 거부 권리</strong>: 수집된 정보는 본인 동의 없이 제3자에게 제공되지 않으며, 동의를 거부할 권리가 있습니다(단, 필수 항목 미동의 시 결과 및 리포트 안내가 제한될 수 있습니다).</li>
       </ul>
@@ -839,7 +849,7 @@
       <span><strong>[필수]</strong> 위 개인정보 수집·이용 및 보유 기간(1년) 안내를 확인하였으며, 이에 동의합니다.</span>
     </label>
 
-    <div class="err-msg hidden" id="formErr">성함과 연령대를 선택해 주세요!</div>
+    <div class="err-msg hidden" id="formErr">필수 항목을 확인해 주세요!</div>
     <button type="button" class="btn-primary" id="submitFormBtn">내 건강 MBTI 결과 보기</button>
   </section>
 
@@ -1235,7 +1245,7 @@
 
   const DEFAULT_GFORM = {
     url: 'https://docs.google.com/forms/d/e/1FAIpQLSdSqac8udBiwtZuThJ-ENch_06q54IJqVOyTnI1YX1TffeGDw/viewform',
-    entries: 'name=1067046956,age=866040257,mbti=1741139752,concerns=1988899530,phone=932428163,referrer=552565050'
+    entries: 'name=1067046956,age=866040257,mbti=1741139752,concerns=1988899530,phone=932428163,referrer=552565050,email=536981153'
   };
 
   function getGformConfig() {
@@ -1266,6 +1276,7 @@
         if (map.mbti) u.searchParams.set(map.mbti, lead.mbti);
         if (map.concerns) u.searchParams.set(map.concerns, lead.concerns.join(', ') || '없음');
         if (map.phone) u.searchParams.set(map.phone, lead.phone || '');
+        if (map.email) u.searchParams.set(map.email, lead.email || '');
         if (map.referrer) u.searchParams.set(map.referrer, lead.referrer || '');
       }
       return u.toString();
@@ -1292,6 +1303,7 @@
         if (map.mbti) params.append(map.mbti, lead.mbti || '');
         if (map.concerns) params.append(map.concerns, (lead.concerns && lead.concerns.join(', ')) || '없음');
         if (map.phone) params.append(map.phone, lead.phone || '');
+        if (map.email) params.append(map.email, lead.email || '');
         if (map.referrer) params.append(map.referrer, lead.referrer || '');
       }
       fetch(u.toString(), {
@@ -1355,7 +1367,7 @@
           <span class="lead-name">${item.name} (${item.age})</span>
           <span class="lead-type">${info.emoji} ${item.mbti} · ${info.name}</span>
         </div>
-        <div class="lead-meta">📞 ${item.phone || '연락처 미입력'} · 🤝 추천인: ${item.referrer || '없음'} · 🕒 ${item.createdAt}</div>
+        <div class="lead-meta">📞 ${item.phone || '연락처 미입력'} · ✉️ ${item.email || '이메일 미입력'} · 🤝 추천인: ${item.referrer || '없음'} · 🕒 ${item.createdAt}</div>
         <div class="lead-concerns">${concernHtml}</div>
         <div class="lead-actions">
           <button type="button" class="del-btn" data-id="${item.id}">삭제</button>
@@ -1418,19 +1430,71 @@
     btn.addEventListener('click', () => btn.classList.toggle('active'));
   });
 
+  function showFormError(msg, targetId) {
+    const err = $('formErr');
+    err.textContent = msg;
+    err.classList.remove('hidden');
+    const el = targetId ? document.getElementById(targetId) : null;
+    if (el) {
+      if (el.type === 'text' || el.type === 'tel' || el.type === 'email') el.classList.add('invalid');
+      if (typeof el.focus === 'function') el.focus({ preventScroll: true });
+      if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  ['inputName', 'inputPhone', 'inputEmail', 'consentCheck'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const clearErr = () => {
+      el.classList.remove('invalid');
+      $('formErr').classList.add('hidden');
+    };
+    el.addEventListener('input', clearErr);
+    el.addEventListener('change', clearErr);
+  });
+
   $('submitFormBtn').addEventListener('click', () => {
     const name = $('inputName').value.trim();
     const phone = $('inputPhone').value.trim();
+    const email = $('inputEmail').value.trim();
     const referrer = $('inputReferrer').value.trim();
     const consent = $('consentCheck').checked;
     const concerns = Array.from(document.querySelectorAll('#concernPills .select-pill.active'))
       .map(b => b.dataset.concern);
 
-    if (!name || !selectedAge || !consent) {
-      $('formErr').textContent = !consent
-        ? '안내 활용 동의에 체크해 주세요!'
-        : '성함(닉네임)과 연령대를 선택해 주세요!';
-      $('formErr').classList.remove('hidden');
+    const phoneDigits = phone.replace(/[^0-9]/g, '');
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+    ['inputName', 'inputPhone', 'inputEmail'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('invalid');
+    });
+
+    if (!name) {
+      showFormError('성함(닉네임)을 입력해 주세요.', 'inputName');
+      return;
+    }
+    if (!selectedAge) {
+      showFormError('연령대를 선택해 주세요!');
+      return;
+    }
+    if (!phone) {
+      showFormError('연락처를 입력해 주세요. (예: 010-0000-0000)', 'inputPhone');
+      return;
+    }
+    if (phoneDigits.length < 9 || phoneDigits.length > 11) {
+      showFormError('연락처를 정확히 입력해 주세요. (예: 010-0000-0000)', 'inputPhone');
+      return;
+    }
+    if (!email) {
+      showFormError('이메일을 입력해 주세요. (예: example@email.com)', 'inputEmail');
+      return;
+    }
+    if (!emailPattern.test(email)) {
+      showFormError('이메일 형식이 올바르지 않아요. (예: example@email.com)', 'inputEmail');
+      return;
+    }
+    if (!consent) {
+      showFormError('개인정보 수집·이용 안내에 동의해 주세요!', 'consentCheck');
       return;
     }
     $('formErr').classList.add('hidden');
@@ -1443,6 +1507,7 @@
       age: selectedAge,
       concerns,
       phone,
+      email,
       referrer,
       mbti
     };
