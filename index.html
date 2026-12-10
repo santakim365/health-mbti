@@ -821,7 +821,7 @@
 
     <div class="field">
       <label for="inputReferrer">추천인 (소개해 주신 분이 있다면 입력)</label>
-      <input type="text" id="inputReferrer" class="input-box" placeholder="예: 홍길동 또는 산타킴 GFC" maxlength="20">
+      <input type="text" id="inputReferrer" class="input-box" placeholder="예: 홍길동" maxlength="20">
     </div>
 
     <div class="privacy-box">
@@ -916,7 +916,7 @@
 <script>
 (function() {
   const GFORM_KEY = 'health_mbti_gform';
-  const DEFAULT_SHARE_URL = 'https://santakim365.github.io/health-mbti/';
+  const DEFAULT_SHARE_URL = 'https://is.gd/FwG14H'; // 단축 URL → https://santakim365.github.io/health-mbti/
 
   const QUESTIONS = [
     // E vs I (5문항), P vs R (5문항), F vs C (5문항), S vs H (5문항) — 총 20문항
@@ -1459,9 +1459,8 @@
   }
 
   function getTestShareUrl() {
-    const href = window.location.href || '';
-    const base = href.startsWith('http') ? href.split('?')[0].split('#')[0] : '';
-    return base || DEFAULT_SHARE_URL;
+    // 공유·복사에는 항상 단축 URL을 사용한다(단축 URL이 라이브 페이지로 리다이렉트).
+    return DEFAULT_SHARE_URL;
   }
 
   function getTestLinkText() {
