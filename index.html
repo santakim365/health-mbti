@@ -360,6 +360,47 @@
 
   .req { color: var(--accent); }
 
+  .opt { color: var(--text-muted); font-weight: 600; }
+
+  .benefit-box {
+    border: 1.5px solid var(--accent);
+    background: linear-gradient(135deg, var(--accent-soft), var(--primary-soft));
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin: 4px 0 18px;
+  }
+
+  .benefit-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #fff;
+    background: var(--accent);
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 9px;
+  }
+
+  .benefit-desc {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .benefit-desc strong { color: var(--primary-dark); }
+
+  .benefit-note {
+    display: block;
+    margin-top: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
   .input-box.invalid {
     border-color: var(--accent);
     background: #fff5f5;
@@ -844,14 +885,19 @@
       </div>
     </div>
 
-    <div class="field">
-      <label for="inputPhone">연락처 (맞춤 리포트 수신용) <span class="req">*</span></label>
-      <input type="tel" id="inputPhone" class="input-box" placeholder="010-0000-0000" maxlength="20" inputmode="tel" autocomplete="tel" aria-required="true">
+    <div class="benefit-box">
+      <span class="benefit-badge">🎁 추첨 혜택 (선택 입력)</span>
+      <p class="benefit-desc">연락처나 이메일을 남겨 주시면 추첨을 통해 <strong>전문 컨설턴트의 유료 1:1 맞춤 건강·보장 리포트 상담</strong>을 무료로 진행해 드려요!<span class="benefit-note">미입력 시에도 결과는 바로 확인할 수 있어요 😊</span></p>
     </div>
 
     <div class="field">
-      <label for="inputEmail">이메일 (맞춤 리포트 수신용) <span class="req">*</span></label>
-      <input type="email" id="inputEmail" class="input-box" placeholder="example@email.com" maxlength="60" inputmode="email" autocomplete="email" spellcheck="false" aria-required="true">
+      <label for="inputPhone">연락처 <span class="opt">(선택 입력)</span></label>
+      <input type="tel" id="inputPhone" class="input-box" placeholder="010-0000-0000" maxlength="20" inputmode="tel" autocomplete="tel">
+    </div>
+
+    <div class="field">
+      <label for="inputEmail">이메일 <span class="opt">(선택 입력)</span></label>
+      <input type="email" id="inputEmail" class="input-box" placeholder="example@email.com" maxlength="60" inputmode="email" autocomplete="email" spellcheck="false">
     </div>
 
     <div class="field">
@@ -862,8 +908,8 @@
     <div class="privacy-box">
       <div class="privacy-box-title">🔒 개인정보 수집·이용 안내</div>
       <ul>
-        <li><strong>수집·이용 목적</strong>: 건강 MBTI 테스트 결과 제공, 맞춤 건강·보장 리포트 발송 및 상담 안내</li>
-        <li><strong>수집 항목</strong>: [필수] 성함(또는 닉네임), 연령대, 테스트 결과 유형, 연락처, 이메일 / [선택] 관심 건강 분야, 추천인</li>
+        <li><strong>수집·이용 목적</strong>: 건강 MBTI 테스트 결과 제공, 추첨 및 무료 맞춤 건강·보장 리포트 안내·상담</li>
+        <li><strong>수집 항목</strong>: [필수] 성함(또는 닉네임), 연령대, 테스트 결과 유형 / [선택] 관심 건강 분야, 연락처, 이메일, 추천인</li>
         <li><strong>보유·이용 기간</strong>: <strong>수집일로부터 1년</strong> (동의 철회 또는 상담 종료 시 지체 없이 파기, 단 관계 법령에 보존 의무가 있는 경우 해당 기간 보관)</li>
         <li><strong>제3자 제공 및 거부 권리</strong>: 수집된 정보는 본인 동의 없이 제3자에게 제공되지 않으며, 동의를 거부할 권리가 있습니다(단, 필수 항목 미동의 시 결과 및 리포트 안내가 제한될 수 있습니다).</li>
       </ul>
@@ -941,7 +987,7 @@
     <button type="button" class="btn-secondary" id="restartBtn" style="margin-top:12px;">🩺 나도 새로운 테스트 시작하기</button>
 
     <div class="privacy-footer">
-      입력하신 정보는 맞춤 건강·보장 리포트 안내 목적으로만 활용되며, 수집일로부터 1년 보관 후(또는 철회 요청 시 즉시) 안전하게 파기됩니다.
+      입력하신 정보는 추첨 및 무료 맞춤 건강·보장 리포트 안내·상담 목적으로만 활용되며, 수집일로부터 1년 보관 후(또는 철회 요청 시 즉시) 안전하게 파기됩니다.
     </div>
   </section>
 </div>
@@ -1328,7 +1374,9 @@
         if (map.mbti) params.append(map.mbti, lead.mbti || '');
         if (map.concerns) params.append(map.concerns, (lead.concerns && lead.concerns.join(', ')) || '없음');
         if (map.phone) params.append(map.phone, lead.phone || '');
-        if (map.email) params.append(map.email, lead.email || '');
+        // 폼의 이메일 문항이 필수(required=true)라 빈 값으로 보내면 응답이 거부된다.
+        // 앱에서는 선택 입력이므로, 비었을 때는 '미입력'으로 전송해 응답이 유실되지 않게 한다.
+        if (map.email) params.append(map.email, lead.email || '미입력');
         if (map.referrer) params.append(map.referrer, lead.referrer || '');
       }
       fetch(u.toString(), {
@@ -1502,19 +1550,12 @@
       showFormError('연령대를 선택해 주세요!');
       return;
     }
-    if (!phone) {
-      showFormError('연락처를 입력해 주세요. (예: 010-0000-0000)', 'inputPhone');
-      return;
-    }
-    if (phoneDigits.length < 9 || phoneDigits.length > 11) {
+    // 연락처·이메일은 선택 입력: 비어 있으면 통과, 입력했을 때만 형식을 확인한다.
+    if (phone && (phoneDigits.length < 9 || phoneDigits.length > 11)) {
       showFormError('연락처를 정확히 입력해 주세요. (예: 010-0000-0000)', 'inputPhone');
       return;
     }
-    if (!email) {
-      showFormError('이메일을 입력해 주세요. (예: example@email.com)', 'inputEmail');
-      return;
-    }
-    if (!emailPattern.test(email)) {
+    if (email && !emailPattern.test(email)) {
       showFormError('이메일 형식이 올바르지 않아요. (예: example@email.com)', 'inputEmail');
       return;
     }
@@ -1712,6 +1753,7 @@
   $('restartBtn').addEventListener('click', () => {
     $('inputName').value = '';
     $('inputPhone').value = '';
+    $('inputEmail').value = '';
     $('inputReferrer').value = '';
     selectedAge = '';
     document.querySelectorAll('#agePills .select-pill, #concernPills .select-pill').forEach(b => b.classList.remove('active'));
